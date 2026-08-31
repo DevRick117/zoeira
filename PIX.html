@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Central Antigolpe 3000</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top, #182a42 0%, #080d14 45%, #05070a 100%);
+            color: #e8f0f7;
+            font-family: Arial, Helvetica, sans-serif;
+            padding: 18px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .logo {
+            font-size: 52px;
+            margin-bottom: 5px;
+        }
+
+        h1 {
+            font-size: 25px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: #7f93a7;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 18px 0;
+            padding: 10px;
+            border: 1px solid #1c774d;
+            background: rgba(22, 120, 77, 0.12);
+            border-radius: 10px;
+            color: #4cffaa;
+            font-size: 13px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: #36e995;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #36e995;
+        }
+
+        .card {
+            background: rgba(13, 19, 27, 0.94);
+            border: 1px solid #233344;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 12px 35px rgba(0,0,0,.25);
+        }
+
+        .label {
+            display: block;
+            color: #a8b8c7;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 145px;
+            resize: vertical;
+            background: #080d13;
+            border: 1px solid #2b3b4d;
+            border-radius: 12px;
+            padding: 14px;
+            color: white;
+            font-size: 15px;
+            line-height: 1.5;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #37e69a;
+            box-shadow: 0 0 0 2px rgba(55,230,154,.1);
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            border-radius: 11px;
+            padding: 14px;
+            margin-top: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .generate {
+            background: #25d982;
+            color: #04100a;
+        }
+
+        .generate:hover {
+            background: #39ef97;
+            transform: translateY(-1px);
+        }
+
+        .clear {
+            background: #18232e;
+            color: #aebdca;
+            border: 1px solid #2b3a48;
+        }
+
+        .analysis {
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+        }
+
+        .spinner {
+            width: 42px;
+            height: 42px;
+            border: 4px solid #263746;
+            border-top-color: #35e998;
+            border-radius: 50%;
+            margin: 5px auto 15px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .progress {
+            height: 8px;
+            background: #17222d;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #36e995;
+            transition: width .25s;
+        }
+
+        .result {
+            display: none;
+        }
+
+        .result-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .badge {
+            padding: 6px 9px;
+            border-radius: 7px;
+            background: rgba(255, 72, 72, .12);
+            color: #ff7070;
+            border: 1px solid #733434;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .protocol {
+            color: #72899d;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .meter-title {
+            font-size: 12px;
+            color: #8498a9;
+            margin-bottom: 6px;
+        }
+
+        .meter {
+            height: 10px;
+            border-radius: 20px;
+            background: #19242e;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0;
+            transition: width 1s;
+            background: linear-gradient(90deg, #36e995, #ffd34d, #ff4d4d);
+        }
+
+        .classification {
+            background: #0a1118;
+            border: 1px solid #233444;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        .classification small {
+            color: #74899b;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .classification strong {
+            color: #ff6b6b;
+        }
+
+        .trace-box {
+            background: #0a1118;
+            border: 1px solid #2b3a49;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 15px;
+            font-family: "Courier New", monospace;
+        }
+
+        .trace-box small {
+            color: #74899b;
+            display: block;
+            margin-bottom: 8px;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .trace-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 3px 0;
+            color: #9fe8c4;
+        }
+
+        .trace-line span:last-child {
+            color: #4cffaa;
+            font-weight: bold;
+        }
+
+        .response {
+            background: #080e14;
+            border: 1px solid #2b3a49;
+            border-radius: 12px;
+            padding: 15px;
+            line-height: 1.5;
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .copy {
+            background: #253545;
+            color: #dce8f1;
+        }
+
+        .copy:hover {
+            background: #304657;
+        }
+
+        .footer {
+            text-align: center;
+            color: #4e6477;
+            font-size: 11px;
+            line-height: 1.5;
+            margin-top: 20px;
+            padding-bottom: 10px;
+        }
+
+        .big-alert {
+            display: none;
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            color: #ff3b3b;
+            background: rgba(255, 59, 59, 0.12);
+            border: 2px solid #ff3b3b;
+            border-radius: 12px;
+            padding: 16px 10px;
+            margin-bottom: 15px;
+            animation: piscar 0.8s infinite;
+            letter-spacing: 1px;
+        }
+
+        @keyframes piscar {
+            0%, 100% {
+                opacity: 1;
+                box-shadow: 0 0 15px rgba(255, 59, 59, .6);
+            }
+            50% {
+                opacity: 0.55;
+                box-shadow: 0 0 0px rgba(255, 59, 59, 0);
+            }
+        }
+
+        .countdown-box {
+            display: none;
+            text-align: center;
+            background: #0a1118;
+            border: 1px solid #ff3b3b;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 15px;
+        }
+
+        .countdown-box small {
+            display: block;
+            color: #ff8f8f;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .countdown-number {
+            font-size: 34px;
+            font-weight: bold;
+            color: #ff3b3b;
+            font-family: "Courier New", monospace;
+        }
+
+        @media (max-width: 380px) {
+            body {
+                padding: 12px;
+            }
+
+            h1 {
+                font-size: 21px;
+            }
+
+            .logo {
+                font-size: 45px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="logo">🛡️</div>
+        <h1>CENTRAL ANTIGOLPE 3000</h1>
+        <p class="subtitle">
+            Sistema avançado de análise de mensagens suspeitas
+        </p>
+    </div>
+
+    <div class="status">
+        <span class="dot"></span>
+        SISTEMA ONLINE 
+    </div>
+
+    <div class="card">
+
+
+
+        <button class="generate" onclick="analisar()">
+            🔎 GERAR MENSAGEM
+        </button>
+
+
+
+    </div>
+
+    <!-- ANÁLISE -->
+
+    <div class="card analysis" id="analysis">
+
+        <div class="loading">
+
+            <div class="spinner"></div>
+
+            <p id="loadingText">
+                Inicializando sistema...
+            </p>
+
+            <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- RESULTADO -->
+
+    <div class="card result" id="result">
+
+        <div class="big-alert" id="bigAlert">
+            ⚠️ VOCÊ FOI DETECTADO ⚠️
+        </div>
+
+        <div class="countdown-box" id="countdownBox">
+            <small>📡 ENVIANDO DADOS PARA AUTORIDADES EM:</small>
+            <div class="countdown-number" id="countdownNumber">5</div>
+        </div>
+
+        <div class="result-title">
+
+            <strong>🚨 ANÁLISE CONCLUÍDA</strong>
+
+            <span class="badge">
+                SUSPEITO
+            </span>
+
+        </div>
+
+        <div class="protocol" id="protocol">
+            PROTOCOLO: #000000
+        </div>
+
+        <div class="meter-title">
+            NÍVEL DE INTIMIDAÇÃO
+        </div>
+
+        <div class="meter">
+            <div class="meter-fill" id="meter"></div>
+        </div>
+
+        <div class="classification">
+
+            <small>CLASSIFICAÇÃO DO SISTEMA</small>
+
+            <strong id="classification">
+                Tentativa de golpe detectada
+            </strong>
+
+        </div>
+
+        <div class="trace-box" id="traceBox">
+            <small>📡 RASTREAMENTO DE CONEXÃO (SIMULADO)</small>
+            <div class="trace-line">
+                <span>Endereço IP:</span>
+                <span id="fakeIp">0.0.0.0</span>
+            </div>
+            <div class="trace-line">
+                <span>Provedor:</span>
+                <span id="fakeIsp">—</span>
+            </div>
+            <div class="trace-line">
+                <span>Localização estimada:</span>
+                <span id="fakeLoc">—</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        Central Antigolpe 3000 v1.0<br>
+        Todas as análises são realizadas localmente neste dispositivo.<br>
+        Dados de rastreamento são fictícios, gerados apenas para fins de entretenimento.
+    </div>
+
+</div>
+
+
+<script>
+
+const respostas = [
+
+    "🚨 Protocolo antifraude iniciado. Aguarde enquanto analisamos sua tentativa.",
+
+    "🤖 Sua mensagem foi encaminhada ao Departamento de Golpes Questionáveis. Prazo estimado: nunca.",
+
+    "📋 Protocolo #PROTOCOLO criado. Sua tentativa de intimidação foi registrada com sucesso.",
+
+    "🔍 Análise concluída: tentativa de golpe detectada. Nota de intimidação: abaixo da média.",
+
+    "⚠️ Seu nível de intimidação foi classificado como 2/10. Tente novamente depois de estudar mais.",
+
+    "👨‍💻 Um especialista em segurança está analisando sua mensagem. Enquanto isso, recomendamos respirar fundo.",
+
+    "📡 Mensagem recebida. O Sistema Nacional de Pessoas que Tentam Dar Golpe Já Identificou Você™ agradece o contato.",
+
+    "✅ Obrigado pelo contato. Sua tentativa de golpe foi registrada para fins de entretenimento.",
+
+    "🤖 Não foi possível encontrar nenhuma ameaça relevante. Deseja tentar novamente?",
+
+    "⏳ Sua ameaça entrou na fila de processamento. Tempo estimado: 47 anos.",
+
+    "🛡️ Sistema de proteção ativado. A ameaça foi convertida em motivo de piada.",
+
+    "📞 Para continuar a tentativa de golpe, digite 1. Para desistir, digite 2. Para recuperar a dignidade, desligue o celular."
+
+];
+
+const ispsFalsos = [
+    "TelecomZoeira S.A.",
+    "Provedor Fictício Ltda.",
+    "NuvemFake Internet",
+    "Banda Larga Nenhuma Ltda.",
+    "ConexãoDuvidosa Networks",
+    "WiFi do Vizinho ISP",
+    "DarkFiber Imaginária S.A."
+];
+
+const locaisFalsos = [
+    "Delegacia Virtual Mais Próxima",
+    "Servidor da Vergonha, Setor 7",
+    "Data Center do Karma",
+    "Base da Polícia dos Memes",
+    "Sala de Espera do Fracasso",
+    "Nuvem de Dúvidas, 3º andar"
+];
+
+function gerarIpFalso() {
+    // Gera algo no formato de IP, mas claramente fictício (sem valor real)
+    const bloco = () => Math.floor(Math.random() * 256);
+    return `${bloco()}.${bloco()}.${bloco()}.${bloco()}`;
+}
+
+// Som de "alerta de sistema" gerado na hora, sem precisar de arquivo externo
+function tocarBeep() {
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+
+        function beep(startTime, freq) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = "square";
+            osc.frequency.value = freq;
+
+            gain.gain.setValueAtTime(0.15, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.18);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(startTime);
+            osc.stop(startTime + 0.2);
+        }
+
+        const agora = ctx.currentTime;
+        beep(agora, 880);
+        beep(agora + 0.25, 880);
+        beep(agora + 0.5, 1100);
+
+    } catch (e) {
+        // Se o navegador bloquear áudio automático, apenas ignora
+    }
+}
+
+// Contagem regressiva só de efeito — não envia nada a lugar nenhum
+function iniciarCountdown() {
+    const box = document.getElementById("countdownBox");
+    const numero = document.getElementById("countdownNumber");
+
+    box.style.display = "block";
+
+    let valor = 5;
+    numero.textContent = valor;
+
+    const intervalo = setInterval(() => {
+        valor--;
+
+        if (valor < 0) {
+            clearInterval(intervalo);
+            numero.textContent = "😅";
+            return;
+        }
+
+        numero.textContent = valor;
+
+    }, 700);
+}
+
+
+function analisar() {
+
+    document.getElementById("result").style.display = "none";
+
+    const analysis =
+        document.getElementById("analysis");
+
+    analysis.style.display = "block";
+
+    const progress =
+        document.getElementById("progressBar");
+
+    const loadingText =
+        document.getElementById("loadingText");
+
+    let porcentagem = 0;
+
+    const frases = [
+        "Inicializando sistema...",
+        "Verificando padrões de intimidação...",
+        "Consultando banco de dados de golpes...",
+        "Calculando nível de vergonha...",
+        "Finalizando análise..."
+    ];
+
+    let etapa = 0;
+
+    const intervalo = setInterval(() => {
+
+        porcentagem += Math.floor(Math.random() * 15) + 5;
+
+        if (porcentagem > 100)
+            porcentagem = 100;
+
+        progress.style.width = porcentagem + "%";
+
+        if (porcentagem > 20 && etapa === 0) {
+            loadingText.textContent = frases[1];
+            etapa++;
+        }
+
+        if (porcentagem > 40 && etapa === 1) {
+            loadingText.textContent = frases[2];
+            etapa++;
+        }
+
+        if (porcentagem > 65 && etapa === 2) {
+            loadingText.textContent = frases[3];
+            etapa++;
+        }
+
+        if (porcentagem > 85 && etapa === 3) {
+            loadingText.textContent = frases[4];
+            etapa++;
+        }
+
+        if (porcentagem >= 100) {
+
+            clearInterval(intervalo);
+
+            setTimeout(mostrarResultado, 500);
+        }
+
+    }, 250);
+
+}
+
+
+function mostrarResultado() {
+
+    document.getElementById("analysis").style.display = "none";
+
+    const result =
+        document.getElementById("result");
+
+    result.style.display = "block";
+
+    // Efeitos de impacto: som + alerta piscando + contagem regressiva falsa
+    tocarBeep();
+
+    document.getElementById("bigAlert").style.display = "block";
+
+    iniciarCountdown();
+
+    const protocolo =
+        Math.floor(10000 + Math.random() * 90000);
+
+    document.getElementById("protocol").textContent =
+        "PROTOCOLO: #SCAM-" + protocolo;
+
+    const nivel =
+        Math.floor(Math.random() * 61) + 35;
+
+    document.getElementById("meter").style.width =
+        nivel + "%";
+
+    let classificacao;
+
+    if (nivel >= 85) {
+
+        classificacao =
+            "🚨 GOLPISTA MUITO SUSPEITO — tentativa de intimidação detectada";
+
+    } else if (nivel >= 65) {
+
+        classificacao =
+            "⚠️ GOLPE PROVÁVEL — comportamento suspeito";
+
+    } else {
+
+        classificacao =
+            "🟡 SUSPEITO — mantenha distância e não forneça dados";
+
+    }
+
+    document.getElementById("classification")
+        .textContent = classificacao;
+
+    // "Rastreamento" falso, só para efeito cômico
+    document.getElementById("fakeIp").textContent =
+        gerarIpFalso();
+
+    document.getElementById("fakeIsp").textContent =
+        ispsFalsos[Math.floor(Math.random() * ispsFalsos.length)];
+
+    document.getElementById("fakeLoc").textContent =
+        locaisFalsos[Math.floor(Math.random() * locaisFalsos.length)];
+
+    const resposta =
+        respostas[Math.floor(Math.random() * respostas.length)];
+
+    document.getElementById("response")
+        .textContent = resposta.replace(
+            "#PROTOCOLO",
+            "#SCAM-" + protocolo
+        );
+
+    result.scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+
+function copiar() {
+
+    const texto =
+        document.getElementById("response").textContent;
+
+    navigator.clipboard.writeText(texto)
+        .then(() => {
+
+            const botao =
+                document.querySelector(".copy");
+
+            const original =
+                botao.textContent;
+
+            botao.textContent =
+                "✅ COPIADO!";
+
+            setTimeout(() => {
+
+                botao.textContent = original;
+
+            }, 1500);
+
+        })
+        .catch(() => {
+
+            alert("Não consegui copiar automaticamente. Segure o texto e copie.");
+
+        });
+
+}
+
+
+function limpar() {
+
+    document.getElementById("analysis").style.display =
+        "none";
+
+    document.getElementById("result").style.display =
+        "none";
+
+    document.getElementById("progressBar").style.width =
+        "0%";
+
+    document.getElementById("bigAlert").style.display =
+        "none";
+
+    document.getElementById("countdownBox").style.display =
+        "none";
+
+}
+
+</script>
+
+</body>
+</html>
